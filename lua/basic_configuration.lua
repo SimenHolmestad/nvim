@@ -72,6 +72,10 @@ vim.opt.scrolloff = 8
 --  See `:help hlsearch`
 vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>')
 
+-- Explicit <C-c> mapping so which-key doesn't add a <C-c> trigger that swallows
+-- buffer-local <C-c><C-c> mappings (e.g. Neogit's commit submit)
+vim.keymap.set('n', '<C-c>', '<C-c>')
+
 -- Diagnostic keymaps
 vim.keymap.set('n', '<leader>q', vim.diagnostic.setloclist, { desc = 'Open diagnostic [Q]uickfix list' })
 
