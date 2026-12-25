@@ -1,45 +1,62 @@
 return {
   { -- Highlight, edit, and navigate code
     'nvim-treesitter/nvim-treesitter',
+    branch = 'main',
+    lazy = false,
     build = ':TSUpdate',
-    main = 'nvim-treesitter.configs',
-    dependencies = {
-      'nvim-treesitter/nvim-treesitter-textobjects',
-    },
-    opts = {
-      ensure_installed = { 'bash', 'c', 'diff', 'html', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'query', 'vim', 'vimdoc' },
-      -- Autoinstall languages that are not installed
-      ignore_install = { 'org' },
-      auto_install = true,
-      highlight = {
-        enable = true,
-        additional_vim_regex_highlighting = { 'ruby' },
-      },
-      indent = { enable = true, disable = { 'ruby' } },
-      textobjects = {
-        select = {
-          enable = true,
-          lookahead = true,
-          keymaps = {
-            ['af'] = '@function.outer',
-            ['if'] = '@function.inner',
-            ['ac'] = '@conditional.outer',
-            ['ic'] = '@conditional.inner',
-            ['aC'] = '@class.outer',
-            ['iC'] = '@class.inner',
-          },
-        },
-        move = {
-          enable = true,
-          set_jumps = true, -- whether to set jumps in the jumplist
-          -- goto_next_start = {
-          --   ['<C-j>'] = '@function.outer',
-          -- },
-          -- goto_previous_start = {
-          --   ['<C-k>'] = '@function.outer',
-          -- },
-        },
-      },
-    },
+    config = function()
+      require('nvim-treesitter').install {
+        'bash',
+        'c',
+        'diff',
+        'html',
+        'lua',
+        'luadoc',
+        'markdown',
+        'markdown_inline',
+        'query',
+        'vim',
+        'vimdoc',
+        'gitcommit',
+        'javascript',
+        'typescript',
+        'tsx',
+        'json',
+        'yaml',
+        'python',
+        'terraform',
+        'hcl',
+        'c_sharp',
+      }
+
+      -- Start treesitter highlighting for any filetype with an installed parser (no-op otherwise).
+      vim.api.nvim_create_autocmd('FileType', {
+        callback = function(event)
+          pcall(vim.treesitter.start, event.buf)
+        end,
+      })
+    end,
+  },
+
+  {
+    'nvim-treesitter/nvim-treesitter-textobjects',
+    branch = 'main',
+    config = function()
+      require('nvim-treesitter-textobjects').setup { select = { lookahead = true } }
+
+      local select = require 'nvim-treesitter-textobjects.select'
+      for keys, capture in pairs {
+        ['af'] = '@function.outer',
+        ['if'] = '@function.inner',
+        ['ac'] = '@conditional.outer',
+        ['ic'] = '@conditional.inner',
+        ['aC'] = '@class.outer',
+        ['iC'] = '@class.inner',
+      } do
+        vim.keymap.set({ 'x', 'o' }, keys, function()
+          select.select_textobject(capture, 'textobjects')
+        end, { desc = 'Treesitter ' .. capture })
+      end
+    end,
   },
 }
